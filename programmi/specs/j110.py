@@ -110,6 +110,6 @@ SPEC = dict(bg=lambda t: bg_salotto2(t, 0), back=back, front=front_capture, ax=A
             burst=(880, 290, 'SOLO SCARPE!', '#FBC02D'))
 SEQ = [('mark','j110'),('mark','j110_in'),('pause',0.3),
  ('line','papa',"Foto di famiglia! Metto l'autoscatto: dieci secondi!",'P1'),('pause',0.15),('mark','run'),('pause',0.25),
- ('line','gigi',"Papà, sbrigati! Scatta!",'G1'),('pause',0.1),
+ ('line','gigi',"Papà, sbrìgati! Scatta!",'G1'),('pause',0.1),
  ('line','papa',"Eccomi, eccomi!",'P2'),('pause',0.1),('mark','trip'),('pause',1.5),
  ('line','gigi',"Papà, è venuta bellissima... si vedono solo le tue scarpe!",'G2'),('pause',2.8),('mark','j110_end'),('pause',1.0)]
