@@ -182,7 +182,7 @@ SPEC = dict(bg=bg_esterno, back=back, front=front_, ax=AX, gx=GX, adult='papa',
             lines=['P1', 'P2', 'G1', 'P3'], spk=['papa', 'papa', 'gigi', 'papa'], punch='G1', props=props_,
             poses=[('j115_in', p_in), ('exit', p_exit), ('G1', p_g1), ('fine', p_p3)],
             cam=[('j115_in', (.62, 780, 560)), (lambda: m('P1') - .05, (.62, 780, 560)), (lambda: m('P2') - .05, (.62, 780, 560)), (lambda: m('exit') - .05, (.62, 880, 560)),
-                 (lambda: m('G1') - .05, (.66, 1060, 560)), (lambda: m('fine') - .1, (.56, 1330, 540)), (lambda: m('P3') - .1, (.56, 1330, 540)), (lambda: m('P3_end') + .1, (.56, 1330, 540))],
+                 (lambda: m('G1') - .05, (.66, 1060, 560)), (lambda: m('fine') - .1, (.56, 1330, 540)), (lambda: m('P3') - .1, (.56, 1330, 540)), (lambda: m('P3_end') + .05, (.56, 1330, 540)), (lambda: m('j115_end') + .4, (.56, 1330, 540))],
             burst=(880, 290, 'SOLO BICI!', '#1565C0'))
 SEQ = [('mark','j115'),('mark','j115_in'),('pause',0.2),
  ('line','papa',"Avanti... indietro... ancora un pochino...",'P1'),('pause',0.9),
