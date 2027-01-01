@@ -1,5 +1,5 @@
 # La spesa: "Vado al supermercato, compro solo il latte!" -> POCO DOPO papà torna con un carrello strapieno
-# -> Gigi: "Papà... e il latte?" -> "Il latte... l'ho dimenticato!" -> il carrello si ribalta, un'arancia in testa a papà
+# -> Gigi: "Papà... e il latte?" -> "Nooo! Il latte! L'ho dimenticato!" -> il carrello si ribalta, un'arancia in testa a papà
 exec(open('/home/claude/peratoons/specs/xmas_common.py').read())
 AX, GX = 1180, 420
 COAT = dict(shirt='#6D4C41', shade='#4E342E', plaid=None, pocket='#5D4037', coat='#5D4037', sleeve=1.0)
@@ -114,10 +114,22 @@ def p_g1(G, A, t):
     A['st'].update(walk=0, walkamp=0, turn=0, look=-.9, smile=1, lid=.2, brows=BROWS['raised'], armL=PUSH[0], armR=PUSH[1])
     G['jy'] = 0
     G['st'].update(shockface=False, look=.9, smile=.3, lid=.1, brows=BROWS['raised'], armL=G2['rest']['L'], armR=G2['explain']['R'])
+FACEPALM = ((190, Y - 620), (60, Y - 835), -2.7, 'open', 1, 0, 1)
 def p_p2(G, A, t):
-    A['st'].update(look=-.9, smile=-.6, lid=0, brows=BROWS['shock'], shockface=t < m('P2') + .5, armL=ADULT['shrug']['L'], armR=ADULT['shrug']['R'])
-    A['st']['lean'] = .04 * math.sin(t * 6); A['jy'] = 20 * math.sin(math.pi * seg(t, m('P2'), m('P2') + .3))
-    G['st'].update(look=.9, smile=.6, lid=.3, brows=BROWS['raised'], armL=G2['rest']['L'], armR=G2['rest']['R'])
+    r = t - m('P2')
+    if r < 1.0:      # "Nooo!": salto indietro, braccia al cielo
+        A['jy'] = 45 * math.sin(math.pi * seg(r, 0, .35))
+        A['st']['lean'] = .12 * math.sin(math.pi * seg(r, 0, 1.0))
+        A['st'].update(look=-.9, smile=-.8, lid=0, brows=BROWS['shock'], shockface=True, armL=ADULT['shock']['L'], armR=ADULT['shock']['R'])
+    elif r < 1.8:    # "Il latte!": si tiene la testa, trema
+        A['jy'] = 0; A['st']['lean'] = .03 * math.sin(t * 30)
+        A['st'].update(look=-.5, smile=-.8, lid=0, brows=BROWS['worried'], shockface=True, armL=ADULT['shock']['L'], armR=ADULT['shock']['R'])
+    else:            # "L'ho dimenticato!": mano sulla fronte, si piega, occhi chiusi
+        k = ease_io(seg(r, 1.8, 2.2))
+        A['jy'] = -18 * k; A['st']['lean'] = -.16 * k + .03 * math.sin(t * 6)
+        A['st'].update(look=-.2, smile=-.9, lid=.5 + .4 * k, brows=BROWS['worried'], shockface=False, armL=ADULT['rest']['L'], armR=FACEPALM)
+    G['st'].update(look=.9, smile=.8, lid=.3, brows=BROWS['raised'], armL=G2['rest']['L'], armR=G2['rest']['R'])
+    if r > 1.8: G['st'].update(laugh=1, smile=1, lid=.5, armL=G2['laughpose']['L'], armR=G2['laughpose']['R']); G['jy'] = 8 * abs(math.sin(t * 9))
     if t >= TIP():
         A['jy'] = 0
         A['st'].update(shockface=t < TIP() + .9, armL=ADULT['shock']['L'], armR=ADULT['shock']['R'])
@@ -139,4 +151,4 @@ SPEC = dict(bg=lambda t: bg_salotto2(t, 0), back=back, front=front_, ax=AX, gx=G
 SEQ = [('mark','j114'),('mark','j114_in'),('pause',0.3),
  ('line','papa',"Vado al supermercato, compro solo il latte!",'P1'),('pause',1.5),('mark','card'),('pause',1.0),('mark','back'),('pause',1.8),
  ('line','gigi',"Papà... e il latte?",'G1'),('pause',0.3),
- ('line','papa',"Il latte... l'ho dimenticato!",'P2'),('pause',3.0),('mark','j114_end'),('pause',1.0)]
+ ('line','papa',"Nooo! Il latte! L'ho dimenticato!",'P2'),('pause',3.0),('mark','j114_end'),('pause',1.0)]
