@@ -1,6 +1,6 @@
 # L'autolavaggio: papà entra con la macchina "tornerà come nuova!" -> spazzole, acqua, schiuma... col finestrino aperto
 # -> esce tutto insaponato: "Perfetta! Pulitissima!" -> Gigi: "la macchina brilla... ma tu hai fatto anche lo shampoo!"
-# -> "Nooo! Il finestrino aperto!" e gli escono le bolle
+# -> "Oh nooo! Il finestrino aperto!" e gli escono le bolle
 exec(open('/home/claude/peratoons/specs/xmas_common.py').read())
 AX, GX = 1600, 1310
 WX = 760                    # centro dell'autolavaggio
@@ -151,17 +151,34 @@ def p_g1(G, A, t):
     A['st'].update(look=-.9, smile=.8, lid=.3)
     G['jy'] = 6 * abs(math.sin(t * 7))
     G['st'].update(look=.9, smile=1, lid=.2, brows=BROWS['raised'], armR=G2['explain']['R'])
+HEAD_L = ((-215, Y - 600), (-178, Y - 775), -math.pi / 2 + .25, 'open', -1, .2, .6)
+HEAD_R = ((215, Y - 600), (178, Y - 775), -math.pi / 2 - .25, 'open', 1, .2, .6)
+POINT_R = ((225, Y - 530), (370, Y - 560), -.1, 'open', 1, .1, .8)
+FACEPALM = ((190, Y - 620), (60, Y - 835), -2.7, 'open', 1, 0, 1)
 def p_fine(G, A, t):
     p_exit(G, A, t)
-    r = t - m('fine')
-    A['jy'] = 34 * math.sin(math.pi * seg(r, 0, .35))
-    if r < 1.4:
+    r = t - m('fine'); pe = m('P3_end') - m('fine')
+    A['jy'] = 44 * math.sin(math.pi * seg(r, 0, .4))
+    if r < .45:
+        # salto di spavento, mani in alto
         A['st'].update(look=-.5, smile=-.6, lid=0, brows=BROWS['shock'], shockface=True, armL=ADULT['shock']['L'], armR=ADULT['shock']['R'])
-        A['st']['lean'] = .06 * math.sin(r * 10) * math.exp(-r * 2)
+    elif r < pe - 1.3:
+        # "Oh nooo!": mani nei capelli insaponati, dondola disperato
+        k = ease_io(seg(r, .45, .7))
+        A['st'].update(look=-.2, smile=-.9, lid=0, brows=BROWS['worried'], shockface=True,
+                       armL=arm(ADULT['shock']['L'], HEAD_L, k), armR=arm(ADULT['shock']['R'], HEAD_R, k))
+        A['st']['lean'] = .09 * math.sin(r * 7)
+        A['jy'] += 10 * abs(math.sin(r * 7))
+    elif r < pe + .3:
+        # "il finestrino aperto!": indica la macchina
+        k = ease_out_back(seg(r, pe - 1.3, pe - 1.0), 1.5)
+        A['st'].update(look=.9, turn=.4, smile=-.7, lid=0, brows=BROWS['worried'], shockface=False,
+                       armL=HEAD_L, armR=arm(HEAD_R, POINT_R, k))
+        A['st']['lean'] = .04 * math.sin(r * 9)
     else:
-        A['st'].update(look=-.3, smile=-.5, lid=.4, brows=BROWS['worried'], shockface=False,
-                       armL=((190, Y - 620), (60, Y - 835), -2.7, 'open', 1, 0, 1) if False else ADULT['rest']['L'],
-                       armR=((190, Y - 620), (60, Y - 835), -2.7, 'open', 1, 0, 1))
+        k = ease_io(seg(r, pe + .3, pe + .6))
+        A['st'].update(look=-.3, turn=0, smile=-.5, lid=.4, brows=BROWS['worried'], shockface=False,
+                       armL=arm(HEAD_L, ADULT['rest']['L'], k), armR=arm(POINT_R, FACEPALM, k))
     G['st'].update(look=.9, brows=BROWS['raised'])
     if r > .7:
         G['st'].update(laugh=1, smile=1, lid=.5, armL=G2['laughpose']['L'], armR=G2['laughpose']['R'])
@@ -180,4 +197,4 @@ SEQ = [('mark','j118'),('mark','j118_in'),('pause',0.5),
  ('line','papa',"Autolavaggio! La macchina tornerà come nuova!",'P1'),('pause',0.2),('mark','wash'),('pause',3.2),('mark','out'),('pause',1.3),('mark','exit'),('pause',1.0),
  ('line','papa',"Perfetta! Pulitissima!",'P2'),('pause',0.3),
  ('line','gigi',"Papà, la macchina brilla... ma tu hai fatto anche lo shampoo!",'G1'),('pause',0.3),('mark','fine'),('pause',0.2),
- ('line','papa',"Nooo! Il finestrino aperto!",'P3'),('pause',2.4),('mark','j118_end'),('pause',1.0)]
+ ('line','papa',"Oh nooo! Il finestrino aperto!",'P3'),('pause',2.4),('mark','j118_end'),('pause',1.0)]
