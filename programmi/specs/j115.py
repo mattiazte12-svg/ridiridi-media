@@ -1,8 +1,8 @@
 # Il parcheggio: mille manovre (avanti, indietro...) -> "Parcheggiato al millimetro!" -> papà scende tutto sudato
 # -> Gigi: "ma quello è il posto delle biciclette!" -> fischio del vigile, la MULTA gli si attacca in fronte -> "Nooo! Una multa!"
 exec(open('/home/claude/peratoons/specs/xmas_common.py').read())
-AX, GX = 1230, 1470
-CX0 = 560
+AX, GX = 1060, 1300
+CX0 = 440
 def PARK(): return m('P1_end') + .2
 def EXIT(): return m('exit')
 def SIGN(): return m('G1') + 1.6
@@ -43,7 +43,7 @@ def scenery(t):
     c.move_to(CX0 - 420, FL - 6); c.line_to(CX0 + 420, FL - 6); c.set_source_rgb(1, 1, 1); c.set_line_width(10); c.stroke()
     for d in (-420, 420):
         c.move_to(CX0 + d, FL - 6); c.line_to(CX0 + d * 1.04, FL + 30); c.stroke()
-    SX = CX0 + 455
+    SX = CX0 + 430
     rrect(c, SX - 8, FL - 430, 16, 430, 4); fs('#90A4AE', 3)
     k = 1 + .3 * ease_out_back(seg(t, SIGN(), SIGN() + .35), 1.6) if t >= SIGN() else 1
     c.save(); c.translate(SX, FL - 500); c.scale(k, k)
@@ -56,6 +56,7 @@ def scenery(t):
     c.restore()
 def back(t, G, A):
     scenery(t)
+    CUR_GA[0], CUR_GA[1] = G, A
     door = seg(t, EXIT() - .3, EXIT()) * (1 - seg(t, EXIT() + .6, EXIT() + .9)) if t >= EXIT() - .3 else 0
     car(car_x(t), t, door)
     A['st']['outfit'] = dict(hat=fine_face(t))
@@ -65,13 +66,45 @@ def fine_face(t):
             for j in range(3):   # gocce di sudore
                 d = ((t * 1.5 + j * .33) % 1)
                 ellipse(c, -120 + j * 120, hy - 150 + 60 * d, 12, 16); c.set_source_rgba(.55, .8, 1, .9 * (1 - d)); c.fill()
-        if t >= FINE() + .45:
-            c.save(); c.translate(0, hy - 60); c.rotate(-.12 + .04 * math.sin(t * 6))
-            rrect(c, -95, -55, 190, 110, 6); fs('#FFFDE7', 5)
-            text(c, 'MULTA', 0, -8, 40, '#C62828', '#FFFDE7', 0)
-            text(c, '€ 41', 0, 36, 30, '#263238', '#FFFDE7', 0)
+    return hk
+VIG_UNIF = dict(shirt='#1A237E', shade='#0D1257', plaid=None, pocket='#283593', pants='#0D1257', shoes='#111111', hair='#212121', hair_hi='#424242', stache=True, tie='#FFFFFF')
+VX = 1650
+def vig_x(t):
+    return 2400 - (2400 - VX) * ease_io(seg(t, FINE(), FINE() + .9))
+def vig_cap(t):
+    def hk(hy):
+        c.save(); c.translate(0, hy - 165)
+        rrect(c, -118, -70, 236, 80, 24); fs('#1A237E', 6)
+        rrect(c, -122, -6, 244, 30, 10); fs('#FFFFFF', 5)
+        c.move_to(-130, 22); c.curve_to(-90, 50, 90, 50, 130, 22); c.close_path(); fs('#111111', 5)
+        ellipse(c, 0, -28, 24, 22); fs('#FFD54F', 4)
+        c.restore()
+        if FINE() <= t < FINE() + 1.6:   # fischietto in bocca
+            c.save(); c.translate(-60, hy + 112)
+            rrect(c, -46, -12, 50, 24, 8); fs('#CFD8DC', 4); ellipse(c, -40, 0, 16, 16); fs('#B0BEC5', 4)
             c.restore()
     return hk
+def vigile2(c_, x, st, S):
+    o = dict(VIG_UNIF); o['hat'] = st.get('_cap')
+    return papa2(c_, x, dict(st, outfit=o, _key='vigile'), S)
+DRAW['vigile'] = vigile2; LIBS['vigile'] = P2
+CUR_GA = [None, None]
+def front_(t):
+    front_capture(t)
+    G, A = CUR_GA
+    if t < FINE() or A is None: return
+    st = dict(A['st'])
+    for k in ('shockface', 'laugh', 'closed', 'outfit', 'pucker'): st.pop(k, None)
+    walk_k = 1 - seg(t, FINE() + .75, FINE() + .95)
+    st.update(look=-.9, lid=0, smile=-.3, brows=BROWS['angry'], lean=0, talk=0, turn=0, walk=0, walkamp=0,
+              armL=((-205, Y - 600), (-245, Y - 700), -math.pi / 2 - .5, 'open', -1, 0, 1), armR=ADULT['rest']['R'], _cap=vig_cap(t))
+    if t < FINE() + .9: st['armL'] = ADULT['rest']['L']
+    if walk_k > 0:
+        ph = (t - FINE()) * 12
+        st.update(turn=-walk_k, walk=ph, walkamp=.9 * walk_k)
+    jy = abs(math.sin((t - FINE()) * 12)) * 10 * walk_k
+    VD = dict(x=vig_x(t), S=.8, jy=jy, st=st)
+    shadow(VD['x'], .8); draw_people(t, [('vigile', VD, ('armL', 'armR'), None)], [])
 def props_(t, G, A):
     del HAND_LOG[:]
     S = A['S']; hx, hy = head_of('papa', A['x'], S, A.get('jy', 0))
@@ -81,13 +114,17 @@ def props_(t, G, A):
     if PARK() <= t < PARK() + .8:
         text(c, 'PERFETTO!', CX0, FL - 330, 70, '#FFFFFF', '#2E7D32', 7)
     if FINE() <= t < FINE() + .8:
-        text(c, 'FIIII!', 1500, 260, 100 * ease_out_back(seg(t, FINE(), FINE() + .2), 1.7) + 1, '#FFFFFF', '#1565C0', 9)
-    if FINE() <= t < FINE() + .45:   # la multa vola in faccia
-        u = seg(t, FINE(), FINE() + .45)
-        x = 1700 + (hx - 1700) * u; y = 200 + (hy - 60 * S - 200) * u - 120 * math.sin(math.pi * u)
-        c.save(); c.translate(x, y); c.rotate(t * 14); rrect(c, -70, -40, 140, 80, 6); fs('#FFFDE7', 4); c.restore()
-    if FINE() + .45 <= t < FINE() + 1.0:
-        text(c, 'SPLAT!', hx - 230, hy - 100 * S, 80, '#FFFFFF', '#C62828', 8)
+        text(c, 'FIIII!', vig_x(t) - 80, 330, 100 * ease_out_back(seg(t, FINE(), FINE() + .2), 1.7) + 1, '#FFFFFF', '#1565C0', 9)
+    # la multa in mano al vigile
+    if t >= FINE() + .5:
+        vx = vig_x(t); S2 = .8
+        k = ease_out_back(seg(t, FINE() + .9, FINE() + 1.2), 1.5)
+        hxv, hyv = vx - 245 * S2, FL - 700 * S2 - 30 * k + 8 * math.sin(t * 7) * (t > FINE() + 1.2)
+        c.save(); c.translate(hxv, hyv); c.rotate(-.15)
+        rrect(c, -70, -95, 140, 110, 6); fs('#FFFDE7', 5)
+        text(c, 'MULTA', 0, -50, 30, '#C62828', '#FFFDE7', 0)
+        text(c, '€ 41', 0, -14, 26, '#263238', '#FFFDE7', 0)
+        c.restore()
 def p_in(G, A, t):
     A['x'] = -900; G['x'] = GX
     G['jy'] = 0
@@ -117,17 +154,17 @@ def p_p3(G, A, t):
     else:
         A['jy'] = -20 * math.sin(math.pi * seg(r, .45, .75))
         A['st']['lean'] = .1 * math.sin(r * 9) * math.exp(-(r - .45) * 1.5)
-        A['st'].update(look=.6, smile=-.9, lid=0, brows=BROWS['worried'], shockface=r < 1.4, armL=ADULT['shock']['L'], armR=ADULT['shock']['R'])
+        A['st'].update(look=.6, smile=-.9, lid=0, brows=BROWS['worried'], shockface=t < m('P3_end') + .3, armL=ADULT['shock']['L'], armR=ADULT['shock']['R'])
         G['st'].update(laugh=1 if r > .8 else 0, smile=1, lid=.5, armL=G2['laughpose']['L'], armR=G2['laughpose']['R'])
         if r > .8: G['jy'] = 14 * abs(math.sin(t * 9))
-SPEC = dict(bg=bg_esterno, back=back, front=front_capture, ax=AX, gx=GX, adult='papa',
+SPEC = dict(bg=bg_esterno, back=back, front=front_, ax=AX, gx=GX, adult='papa',
             lines=['P1', 'P2', 'G1', 'P3'], spk=['papa', 'papa', 'gigi', 'papa'], punch='G1', props=props_,
             poses=[('j115_in', p_in), ('exit', p_exit), ('G1', p_g1), ('fine', p_p3)],
-            cam=[('j115_in', (.62, 900, 560)), (lambda: m('P1') - .05, (.62, 900, 560)), (lambda: m('P2') - .05, (.62, 900, 560)), (lambda: m('exit') - .05, (.62, 1000, 560)),
-                 (lambda: m('G1') - .05, (.66, 1180, 560)), (lambda: m('fine') - .05, (.66, 1180, 540)), (lambda: m('P3') - .05, (.7, 1180, 540)), (lambda: m('P3_end') + .1, (.66, 1180, 540))],
+            cam=[('j115_in', (.62, 780, 560)), (lambda: m('P1') - .05, (.62, 780, 560)), (lambda: m('P2') - .05, (.62, 780, 560)), (lambda: m('exit') - .05, (.62, 880, 560)),
+                 (lambda: m('G1') - .05, (.66, 1060, 560)), (lambda: m('fine') - .1, (.56, 1330, 540)), (lambda: m('P3') - .1, (.56, 1330, 540)), (lambda: m('P3_end') + .1, (.56, 1330, 540))],
             burst=(880, 290, 'SOLO BICI!', '#1565C0'))
 SEQ = [('mark','j115'),('mark','j115_in'),('pause',0.2),
  ('line','papa',"Avanti... indietro... ancora un pochino...",'P1'),('pause',0.9),
  ('line','papa',"Ecco! Parcheggiato al millimetro!",'P2'),('pause',0.2),('mark','exit'),('pause',1.2),
- ('line','gigi',"Papà, bravissimo... ma quello è il posto delle biciclette!",'G1'),('pause',0.35),('mark','fine'),('pause',0.8),
+ ('line','gigi',"Papà, bravissimo... ma quello è il posto delle biciclette!",'G1'),('pause',0.35),('mark','fine'),('pause',1.2),
  ('line','papa',"Nooo! Una multa!",'P3'),('pause',2.4),('mark','j115_end'),('pause',1.0)]
