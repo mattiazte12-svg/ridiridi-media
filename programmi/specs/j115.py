@@ -67,24 +67,45 @@ def fine_face(t):
                 d = ((t * 1.5 + j * .33) % 1)
                 ellipse(c, -120 + j * 120, hy - 150 + 60 * d, 12, 16); c.set_source_rgba(.55, .8, 1, .9 * (1 - d)); c.fill()
     return hk
-VIG_UNIF = dict(shirt='#1A237E', shade='#0D1257', plaid=None, pocket='#283593', pants='#0D1257', shoes='#111111', hair='#212121', hair_hi='#424242', stache=True, tie='#FFFFFF')
+VIG_UNIF = dict(shirt='#1A237E', shade='#0D1257', plaid=None, pocket=None, pants='#0D1257', shoes='#111111', hair='#F2C14E', hair_hi='#FFE08A', stache=False, belly=108, tie='#FFFFFF')
 VX = 1650
 def vig_x(t):
     return 2400 - (2400 - VX) * ease_io(seg(t, FINE(), FINE() + .9))
-def vig_cap(t):
+def vig_extras(t):
     def hk(hy):
-        c.save(); c.translate(0, hy - 165)
-        rrect(c, -118, -70, 236, 80, 24); fs('#1A237E', 6)
-        rrect(c, -122, -6, 244, 30, 10); fs('#FFFFFF', 5)
-        c.move_to(-130, 22); c.curve_to(-90, 50, 90, 50, 130, 22); c.close_path(); fs('#111111', 5)
-        ellipse(c, 0, -28, 24, 22); fs('#FFD54F', 4)
+        y0 = FLOOR
+        # cintura bianca in vita
+        rrect(c, -116, y0 - 340, 232, 30, 8); fs('#FFFFFF', 5); rrect(c, -18, y0 - 340, 36, 30, 6); fs('#FFD54F', 4)
+        # ciglia, fard, rossetto, orecchini
+        for sd in (-1, 1):
+            ex = sd * 60
+            for k in range(3):
+                an = -math.pi / 2 + sd * (.55 + k * .32)
+                x0, y0_ = ex + sd * 14 + math.cos(an) * 34, hy + 8 + math.sin(an) * 44
+                c.move_to(x0, y0_); c.line_to(x0 + math.cos(an) * 20, y0_ + math.sin(an) * 20); c.set_source_rgb(*INK); c.set_line_width(6); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+            ellipse(c, sd * 98, hy + 82, 26, 15); c.set_source_rgba(*hexc('#FF7FA8'), .55); c.fill()
+            ellipse(c, sd * 164, hy + 82, 12, 12); fs('#FFD54F', 4)
+        if not (FINE() <= t < FINE() + 1.6):
+            ellipse(c, 0, hy + 128, 34, 14); c.set_source_rgba(*hexc('#E53935'), .9); c.fill()
+        # berretto da vigilessa
+        c.save(); c.translate(0, hy - 170)
+        rrect(c, -112, -62, 224, 72, 24); fs('#FFFFFF', 6)
+        rrect(c, -118, -4, 236, 26, 10); fs('#1A237E', 5)
+        c.move_to(-126, 20); c.curve_to(-86, 46, 86, 46, 126, 20); c.close_path(); fs('#111111', 5)
+        ellipse(c, 0, -26, 22, 20); fs('#FFD54F', 4)
         c.restore()
         if FINE() <= t < FINE() + 1.6:   # fischietto in bocca
-            c.save(); c.translate(-60, hy + 112)
+            c.save(); c.translate(-50, hy + 122)
             rrect(c, -46, -12, 50, 24, 8); fs('#CFD8DC', 4); ellipse(c, -40, 0, 16, 16); fs('#B0BEC5', 4)
             c.restore()
     return hk
 def vigile2(c_, x, st, S):
+    c.save(); c.translate(x, FLOOR); c.scale(S, S); c.rotate(st.get('lean', 0)); c.translate(0, -FLOOR - st.get('jy', 0) / S)
+    hy = FLOOR - 800
+    # coda di cavallo bionda dietro la testa
+    c.move_to(-150, hy - 60); c.curve_to(-170, hy - 220, 170, hy - 220, 150, hy - 60); c.curve_to(120, hy + 40, -120, hy + 40, -150, hy - 60); c.close_path(); fs(VIG_UNIF['hair'], OUT2)
+    c.move_to(120, hy - 40); c.curve_to(230, hy + 20, 240, hy + 200, 190, hy + 300); c.curve_to(170, hy + 220, 150, hy + 120, 100, hy + 40); c.close_path(); fs(VIG_UNIF['hair'], OUT2)
+    c.restore()
     o = dict(VIG_UNIF); o['hat'] = st.get('_cap')
     return papa2(c_, x, dict(st, outfit=o, _key='vigile'), S)
 DRAW['vigile'] = vigile2; LIBS['vigile'] = P2
@@ -96,8 +117,8 @@ def front_(t):
     st = dict(A['st'])
     for k in ('shockface', 'laugh', 'closed', 'outfit', 'pucker'): st.pop(k, None)
     walk_k = 1 - seg(t, FINE() + .75, FINE() + .95)
-    st.update(look=-.9, lid=0, smile=-.3, brows=BROWS['angry'], lean=0, talk=0, turn=0, walk=0, walkamp=0,
-              armL=((-205, Y - 600), (-245, Y - 700), -math.pi / 2 - .5, 'open', -1, 0, 1), armR=ADULT['rest']['R'], _cap=vig_cap(t))
+    st.update(look=-.9, lid=0, smile=.2, brows=BROWS['raised'], lean=0, talk=0, turn=0, walk=0, walkamp=0,
+              armL=((-205, Y - 600), (-245, Y - 700), -math.pi / 2 - .5, 'open', -1, 0, 1), armR=ADULT['rest']['R'], _cap=vig_extras(t))
     if t < FINE() + .9: st['armL'] = ADULT['rest']['L']
     if walk_k > 0:
         ph = (t - FINE()) * 12
